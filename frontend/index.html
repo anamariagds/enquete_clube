@@ -53,21 +53,27 @@ button.pick{width:100%;margin-top:12px;padding:12px;border-radius:8px;border:1.5
 .total{text-align:center;color:var(--muted);font-size:14px;margin-top:12px}
 .spines{display:flex;align-items:flex-end;justify-content:center;gap:3px;margin-top:34px;border-bottom:4px solid var(--line);padding:0 8px}
 .spines i{display:block;border-radius:2px 2px 0 0}
+.toast{position:fixed;top:max(16px,env(safe-area-inset-top,0px));left:50%;transform:translate(-50%,-140%);z-index:10;max-width:min(92vw,420px);padding:12px 18px;border-radius:10px;background:var(--accent);color:var(--on);font:700 15px Georgia,serif;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:transform .35s,opacity .35s}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.send:disabled{opacity:.55;cursor:not-allowed}
+button.pick:disabled{cursor:not-allowed;opacity:.7}
+.who input:disabled{opacity:.7}
 .foot{text-align:center;font-size:13px;color:var(--muted);margin-top:12px}
 </style>
 </head>
 <body>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="wrap">
 <header>
 <div class="stack" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <p class="eyebrow">Capítulo 2027</p>
 <h1>Qual será a cara do nosso clube?</h1>
-<p class="sub">Escolha até duas paletas e envie seu voto. Se mudar de ideia, é só votar de novo com o mesmo nome.</p>
+<p class="sub">Escolha até duas paletas e envie seu voto. Cada pessoa vota uma única vez, então confira antes de enviar.</p>
 <p class="quote">“Um leitor vive mil vidas antes de morrer.” Vamos escolher as cores da próxima.</p>
 </header>
 <div class="who">
 <label for="nome">Seu nome</label>
-<input id="nome" type="text" maxlength="60" autocomplete="given-name" placeholder="Como você assina no grupo">
+<input id="nome" type="text" maxlength="60" autocomplete="given-name" placeholder="Qual seu nome?">
 </div>
 <div class="msg" id="msg"></div>
 <div class="grid" id="g"></div>
@@ -105,31 +111,40 @@ g.innerHTML=h;
 var S=[[16,60],[12,80],[18,54],[14,70],[10,86],[16,62],[12,76],[18,58],[14,90],[12,66],[16,72],[10,56]],C=["#75070C","#102B1F","#432F2E","#BAD797","#BD7880","#FEEFB8","#95BBEA","#527C70","#EE6A43","#6B2237","#4F6815","#DFB498"],sp="";
 S.forEach(function(s,i){sp+='<i style="width:'+s[0]+'px;height:'+s[1]+'px;background:'+C[i]+'"></i>'});
 document.getElementById("sp").innerHTML=sp;
-var sel=[],counts={},pessoas=0,configured=ENDPOINT.length>0;
+var sel=[],counts={},pessoas=0,voted=false,sending=false,toastTimer=null,sendBtn=document.getElementById("send"),toastEl=document.getElementById("toast");
 function say(t,e){msg.textContent=t;msg.className="msg"+(e?" err":"")}
+function toast(t){
+toastEl.textContent=t;toastEl.classList.add("show");
+clearTimeout(toastTimer);toastTimer=setTimeout(function(){toastEl.classList.remove("show")},5000);
+}
+function toTop(){window.scrollTo({top:0,behavior:"smooth"})}
 function paint(){
 var max=0;P.forEach(function(p){if(!p.ref&&(counts[p.l]||0)>max)max=counts[p.l]});
 [].forEach.call(g.children,function(card){
 var p=P[+card.getAttribute("data-i")];if(p.ref)return;
 var c=counts[p.l]||0,m=sel.indexOf(p.l)>-1;
 card.classList.toggle("mine",m);
-card.querySelector("button").textContent=m?"Escolhida (toque para tirar)":"Escolher";
+var btn=card.querySelector("button");btn.disabled=voted;btn.textContent=voted?(m?"Sua escolha":"Escolher"):(m?"Escolhida (toque para tirar)":"Escolher");
 card.querySelector(".bar i").style.width=(pessoas?Math.round(c*100/pessoas):0)+"%";
 card.querySelector(".n").textContent=c+(c===1?" voto":" votos");
 card.querySelector(".tag").style.display=(max>0&&c===max)?"inline-block":"none";
 });
+sendBtn.disabled=voted||sending;sendBtn.textContent=voted?"Voto já enviado":"Enviar meu voto";nomeEl.disabled=false;
 document.getElementById("total").textContent=pessoas?pessoas+(pessoas===1?" pessoa já votou":" pessoas já votaram"):"Ainda sem votos. Seja a primeira!";
 }
 function load(nome){
-if(!configured){say("A votação ainda não foi conectada à planilha.",true);return Promise.resolve()}
 return fetch(ENDPOINT+"?nome="+encodeURIComponent(nome||"")).then(function(r){return r.json()}).then(function(d){
 if(!d.ok)return;counts=d.counts||{};pessoas=d.pessoas||0;
-if(nome&&d.minhas&&d.minhas.length){sel=d.minhas.slice();say("Achei seu voto anterior. Você pode mudar e enviar de novo.")}
+if(nome){
+var ja=!!(d.minhas&&d.minhas.length);
+if(ja){sel=d.minhas.slice();voted=true;say("Este nome já votou. Não é possível alterar o voto.")}
+else if(voted){voted=false;sel=[];say("")}
+}
 paint();
 }).catch(function(){say("Não consegui carregar os resultados agora.",true)});
 }
 g.addEventListener("click",function(e){
-var b=e.target.closest("button.pick");if(!b)return;
+var b=e.target.closest("button.pick");if(!b||voted)return;
 var p=P[+b.parentNode.getAttribute("data-i")],i=sel.indexOf(p.l);
 if(i>-1)sel.splice(i,1);
 else if(sel.length>=2){say("Você já escolheu 2. Toque em uma delas para tirar.",true);return}
@@ -138,16 +153,21 @@ say(sel.length?"Escolhidas: "+sel.length+" de 2":"");
 paint();
 });
 nomeEl.addEventListener("change",function(){if(nomeEl.value.trim())load(nomeEl.value.trim())});
-document.getElementById("send").addEventListener("click",function(){
+sendBtn.addEventListener("click",function(){
+if(voted||sending)return;
 var nome=nomeEl.value.trim();
 if(!nome){say("Digite seu nome para votar.",true);nomeEl.focus();return}
 if(!sel.length){say("Escolha pelo menos uma paleta.",true);return}
-if(!configured){say("A votação ainda não foi conectada à planilha.",true);return}
-say("Enviando…");
-fetch(ENDPOINT,{method:"POST",body:JSON.stringify({nome:nome,escolhas:sel})}).then(function(r){return r.json()}).then(function(d){
-if(d.ok){say("Voto registrado. Obrigada!");return load(nome)}
-say("Não deu para registrar o voto. Tente de novo.",true);
-}).catch(function(){say("Não consegui confirmar o envio. Atualize a página e veja se seu voto aparece.",true)});
+sending=true;paint();say("Enviando…");
+fetch(ENDPOINT,{method:"POST",body:JSON.stringify({nome:nome,escolhas:sel})}).then(function(r){return r.json().then(function(d){return{s:r.status,d:d}})}).then(function(x){
+sending=false;
+if(x.d.ok){
+voted=true;say("");paint();toTop();toast("Voto registrado com sucesso. Obrigada!");
+return load(nome);
+}
+if(x.s===409){voted=true;paint();say("Este nome já votou. Não é possível votar de novo.",true);return load(nome)}
+paint();say("Não deu para registrar o voto. Tente de novo.",true);
+}).catch(function(){sending=false;paint();say("Não consegui confirmar o envio. Atualize a página e digite seu nome para ver se o voto aparece.",true)});
 });
 paint();
 load("");

@@ -4,6 +4,7 @@ import re
 from pathlib import Path
 
 from django.conf import settings
+from django.db import transaction
 from django.db.models import Max
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
@@ -71,22 +72,31 @@ def api_votos(request):
             dados = json.loads(request.body.decode("utf-8"))
         except (ValueError, UnicodeDecodeError):
             return com_cors(JsonResponse({"ok": False, "erro": "json"}, status=400))
-        nome = str(dados.get("nome") or "").strip()[:60]
-        if not nome:
+        if not isinstance(dados, dict):
+            return com_cors(JsonResponse({"ok": False, "erro": "json"}, status=400))
+        nome = dados.get("nome")
+        if not isinstance(nome, str) or not nome.strip():
             return com_cors(JsonResponse({"ok": False, "erro": "nome"}, status=400))
+        nome = nome.strip()[:60]
         escolhas = []
-        for e in dados.get("escolhas") or []:
-            if e in OPCOES and e not in escolhas:
+        brutas = dados.get("escolhas")
+        for e in brutas if isinstance(brutas, list) else []:
+            if isinstance(e, str) and e in OPCOES and e not in escolhas:
                 escolhas.append(e)
         escolhas = escolhas[:MAX_VOTOS]
         if not escolhas:
             return com_cors(JsonResponse({"ok": False, "erro": "escolhas"}, status=400))
-        Voto.objects.create(
-            nome=nome,
-            nome_chave=normalizar(nome),
-            paleta_1=escolhas[0],
-            paleta_2=escolhas[1] if len(escolhas) > 1 else "",
-        )
+        chave = normalizar(nome)
+        # Cada pessoa vota uma única vez: o mesmo nome não pode ser reenviado.
+        with transaction.atomic():
+            if Voto.objects.filter(nome_chave=chave).exists():
+                return com_cors(JsonResponse({"ok": False, "erro": "ja_votou"}, status=409))
+            Voto.objects.create(
+                nome=nome,
+                nome_chave=chave,
+                paleta_1=escolhas[0],
+                paleta_2=escolhas[1] if len(escolhas) > 1 else "",
+            )
         return com_cors(JsonResponse({"ok": True}))
 
     return com_cors(JsonResponse({"ok": False}, status=405))

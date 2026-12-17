@@ -7,6 +7,9 @@ import sys
 def main():
     """Run administrative tasks."""
     os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
+    # Rodando pelo manage.py (no seu computador) o modo debug liga sozinho.
+    # Em produção o servidor usa gunicorn (config.wsgi), que não passa por aqui.
+    os.environ.setdefault('DEBUG', '1')
     try:
         from django.core.management import execute_from_command_line
     except ImportError as exc:

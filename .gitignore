@@ -2,4 +2,7 @@ db.sqlite3
 staticfiles/
 __pycache__/
 *.pyc
+enq_venv
 .env
+venv/
+.venv/
