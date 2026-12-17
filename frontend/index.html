@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Votação de paletas 2027</title>
+<style>
+:root{--bg:#FBF4E8;--ink:#2B2118;--muted:#6B5B4C;--card:#FFFDF8;--line:#E6D8C3;--accent:#8C2F39;--on:#FFF8E7;--err:#A32D2D}
+@media (prefers-color-scheme:dark){:root{--bg:#1E1914;--ink:#F3E9DA;--muted:#B7A793;--card:#2A231C;--line:#3D3328;--accent:#E08A93;--on:#1E1914;--err:#F09595}}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;line-height:1.5}
+.wrap{max-width:860px;margin:0 auto;padding:24px 16px 32px}
+header{text-align:center;padding:8px 0 16px}
+.stack{display:flex;flex-direction:column-reverse;align-items:center;gap:2px;margin:0 auto 14px;width:120px}
+.stack i{display:block;height:16px;border-radius:3px 6px 6px 3px;border-left:6px solid rgba(0,0,0,.25)}
+.stack i:nth-child(1){width:112px;background:#75070C}
+.stack i:nth-child(2){width:96px;background:#102B1F;margin-left:10px}
+.stack i:nth-child(3){width:104px;background:#432F2E;margin-right:8px}
+.stack i:nth-child(4){width:84px;background:#BAD797;margin-left:6px}
+.eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0}
+h1{font-size:clamp(26px,6vw,38px);line-height:1.15;margin:6px 0 8px}
+.sub{color:var(--muted);max-width:520px;margin:0 auto}
+.quote{margin:18px auto 0;max-width:440px;font-style:italic;color:var(--muted);font-size:14px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0}
+.who{max-width:420px;margin:18px auto 6px;text-align:center}
+.who label{display:block;font-size:14px;color:var(--muted);margin-bottom:6px}
+.who input{width:100%;padding:12px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:16px Georgia,serif}
+.who input:focus{outline:2px solid var(--accent);border-color:var(--accent)}
+.msg{text-align:center;min-height:22px;margin:8px 0 14px;font-size:14px;color:var(--muted)}
+.msg.err{color:var(--err)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 16px 16px;overflow:hidden}
+.card::after{content:"";position:absolute;top:0;right:18px;width:22px;height:36px;background:var(--line);clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
+.card.mine{border-color:var(--accent);border-width:2px;padding:17px 15px 15px}
+.card.mine::after{background:var(--accent)}
+.num{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0}
+.name{font-size:18px;font-weight:700;margin:2px 44px 10px 0;line-height:1.25}
+.sw{display:flex;border-radius:8px 8px 0 0;overflow:hidden;height:46px}
+.sw div{flex:1;font:10px/1 Arial,sans-serif;padding:4px;display:flex;align-items:flex-end;min-width:0}
+.pv{display:flex;border-radius:0 0 8px 8px;overflow:hidden}
+.pv div{flex:1;padding:10px 9px;min-width:0}
+.pv b{display:block;font:700 12px/1.2 Georgia,serif;letter-spacing:.05em;text-transform:uppercase}
+.pv span{display:block;font-size:11px;margin-top:2px}
+.bar{height:8px;border-radius:4px;background:var(--line);margin:14px 0 6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .4s}
+.cnt{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted)}
+.tag{display:none;background:var(--accent);color:var(--on);font:700 11px/1 Arial,sans-serif;padding:4px 8px;border-radius:99px}
+button.pick{width:100%;margin-top:12px;padding:12px;border-radius:8px;border:1.5px solid var(--accent);background:transparent;color:var(--accent);font:700 15px Georgia,serif;cursor:pointer}
+.card.mine button.pick{background:var(--accent);color:var(--on)}
+.ref{opacity:.92}
+.ref button,.ref .bar,.ref .cnt{display:none}
+.send{display:block;width:100%;max-width:420px;margin:22px auto 0;padding:14px;border-radius:10px;border:0;background:var(--accent);color:var(--on);font:700 16px Georgia,serif;cursor:pointer}
+.total{text-align:center;color:var(--muted);font-size:14px;margin-top:12px}
+.spines{display:flex;align-items:flex-end;justify-content:center;gap:3px;margin-top:34px;border-bottom:4px solid var(--line);padding:0 8px}
+.spines i{display:block;border-radius:2px 2px 0 0}
+.foot{text-align:center;font-size:13px;color:var(--muted);margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="stack" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<p class="eyebrow">Capítulo 2027</p>
+<h1>Qual será a cara do nosso clube?</h1>
+<p class="sub">Escolha até duas paletas e envie seu voto. Se mudar de ideia, é só votar de novo com o mesmo nome.</p>
+<p class="quote">“Um leitor vive mil vidas antes de morrer.” Vamos escolher as cores da próxima.</p>
+</header>
+<div class="who">
+<label for="nome">Seu nome</label>
+<input id="nome" type="text" maxlength="60" autocomplete="given-name" placeholder="Como você assina no grupo">
+</div>
+<div class="msg" id="msg"></div>
+<div class="grid" id="g"></div>
+<button class="send" id="send" type="button">Enviar meu voto</button>
+<div class="total" id="total"></div>
+<div class="spines" aria-hidden="true" id="sp"></div>
+<p class="foot">Boa leitura e bom voto.</p>
+</div>
+<script>
+// Se o Django servir esta página, deixe "/api/votos/". Se a página ficar em outro domínio (ex.: Vercel), use a URL completa, ex.: "https://seu-app.pythonanywhere.com/api/votos/"
+var ENDPOINT="/api/votos/";
+var P=[
+{l:"",n:"Visual atual (referência)",c:["#527C70","#FF944E","#4C241B","#DFB498"],d:["#527C70","#DFB498"],lt:["#DFB498","#4C241B"],ref:1},
+{l:"1 - Butter / Cherry / Olive / Oat",c:["#FFEDAB","#75070C","#4F6815","#F0E6DA"],d:["#75070C","#FFEDAB"],lt:["#FFEDAB","#75070C"]},
+{l:"2 - Rose / Pine / Wine / Pink",c:["#BD7880","#102B1F","#4D0011","#FFD9D9"],d:["#102B1F","#FFD9D9"],lt:["#FFD9D9","#4D0011"]},
+{l:"3 - Rosa blush / Vinho / Verde oliva",c:["#E3C3C6","#6B2237","#5F5F33"],d:["#6B2237","#E3C3C6"],lt:["#E3C3C6","#6B2237"]},
+{l:"4 - Cherry + Matcha",c:["#670626","#BAD797"],d:["#670626","#BAD797"],lt:["#BAD797","#670626"]},
+{l:"5 - Blue / Butter / Chocopie",c:["#C4DAE8","#FEEFB8","#432F2E"],d:["#432F2E","#FEEFB8"],lt:["#FEEFB8","#432F2E"]},
+{l:"6 - Cosmic Latte / Sangria / Cornflower",c:["#FFF8E7","#930500","#95BBEA"],d:["#930500","#FFF8E7"],lt:["#FFF8E7","#930500"]},
+{l:"7 - Rosewater / Crimson Velvet / Coral",c:["#FCECDF","#9E122C","#EE6A43","#F99D90","#FBCB77"],d:["#9E122C","#FCECDF"],lt:["#FBCB77","#9E122C"]},
+{l:"8 - Rose + Sage",c:["#BB5D7D","#F4CBD8","#FFF0CB","#718D73"],d:["#718D73","#FFF0CB"],lt:["#FFF0CB","#BB5D7D"]}
+];
+function lum(h){var r=parseInt(h.substr(1,2),16),g=parseInt(h.substr(3,2),16),b=parseInt(h.substr(5,2),16);return(.299*r+.587*g+.114*b)/255}
+function tile(a){return '<div style="background:'+a[0]+';color:'+a[1]+'"><b>Leitura de janeiro</b><span>Clube de leitura</span></div>'}
+var g=document.getElementById("g"),msg=document.getElementById("msg"),nomeEl=document.getElementById("nome"),n=0,h="";
+P.forEach(function(p,i){
+var k=p.ref?"Para comparar":"Opção "+(++n);
+h+='<div class="card'+(p.ref?" ref":"")+'" data-i="'+i+'"><p class="num">'+k+'</p><div class="name">'+p.n+'</div><div class="sw">';
+p.c.forEach(function(x){h+='<div style="background:'+x+';color:'+(lum(x)>.55?"#222":"#fff")+'">'+x+'</div>'});
+h+='</div><div class="pv">'+tile(p.d)+tile(p.lt)+'</div>';
+h+='<div class="bar"><i></i></div><div class="cnt"><span class="n">0 votos</span><span class="tag">Na frente</span></div>';
+h+='<button class="pick" type="button">Escolher</button></div>';
+});
+g.innerHTML=h;
+var S=[[16,60],[12,80],[18,54],[14,70],[10,86],[16,62],[12,76],[18,58],[14,90],[12,66],[16,72],[10,56]],C=["#75070C","#102B1F","#432F2E","#BAD797","#BD7880","#FEEFB8","#95BBEA","#527C70","#EE6A43","#6B2237","#4F6815","#DFB498"],sp="";
+S.forEach(function(s,i){sp+='<i style="width:'+s[0]+'px;height:'+s[1]+'px;background:'+C[i]+'"></i>'});
+document.getElementById("sp").innerHTML=sp;
+var sel=[],counts={},pessoas=0,configured=ENDPOINT.length>0;
+function say(t,e){msg.textContent=t;msg.className="msg"+(e?" err":"")}
+function paint(){
+var max=0;P.forEach(function(p){if(!p.ref&&(counts[p.l]||0)>max)max=counts[p.l]});
+[].forEach.call(g.children,function(card){
+var p=P[+card.getAttribute("data-i")];if(p.ref)return;
+var c=counts[p.l]||0,m=sel.indexOf(p.l)>-1;
+card.classList.toggle("mine",m);
+card.querySelector("button").textContent=m?"Escolhida (toque para tirar)":"Escolher";
+card.querySelector(".bar i").style.width=(pessoas?Math.round(c*100/pessoas):0)+"%";
+card.querySelector(".n").textContent=c+(c===1?" voto":" votos");
+card.querySelector(".tag").style.display=(max>0&&c===max)?"inline-block":"none";
+});
+document.getElementById("total").textContent=pessoas?pessoas+(pessoas===1?" pessoa já votou":" pessoas já votaram"):"Ainda sem votos. Seja a primeira!";
+}
+function load(nome){
+if(!configured){say("A votação ainda não foi conectada à planilha.",true);return Promise.resolve()}
+return fetch(ENDPOINT+"?nome="+encodeURIComponent(nome||"")).then(function(r){return r.json()}).then(function(d){
+if(!d.ok)return;counts=d.counts||{};pessoas=d.pessoas||0;
+if(nome&&d.minhas&&d.minhas.length){sel=d.minhas.slice();say("Achei seu voto anterior. Você pode mudar e enviar de novo.")}
+paint();
+}).catch(function(){say("Não consegui carregar os resultados agora.",true)});
+}
+g.addEventListener("click",function(e){
+var b=e.target.closest("button.pick");if(!b)return;
+var p=P[+b.parentNode.getAttribute("data-i")],i=sel.indexOf(p.l);
+if(i>-1)sel.splice(i,1);
+else if(sel.length>=2){say("Você já escolheu 2. Toque em uma delas para tirar.",true);return}
+else sel.push(p.l);
+say(sel.length?"Escolhidas: "+sel.length+" de 2":"");
+paint();
+});
+nomeEl.addEventListener("change",function(){if(nomeEl.value.trim())load(nomeEl.value.trim())});
+document.getElementById("send").addEventListener("click",function(){
+var nome=nomeEl.value.trim();
+if(!nome){say("Digite seu nome para votar.",true);nomeEl.focus();return}
+if(!sel.length){say("Escolha pelo menos uma paleta.",true);return}
+if(!configured){say("A votação ainda não foi conectada à planilha.",true);return}
+say("Enviando…");
+fetch(ENDPOINT,{method:"POST",body:JSON.stringify({nome:nome,escolhas:sel})}).then(function(r){return r.json()}).then(function(d){
+if(d.ok){say("Voto registrado. Obrigada!");return load(nome)}
+say("Não deu para registrar o voto. Tente de novo.",true);
+}).catch(function(){say("Não consegui confirmar o envio. Atualize a página e veja se seu voto aparece.",true)});
+});
+paint();
+load("");
+setInterval(function(){load("")},30000);
+</script>
+</body>
+</html>
